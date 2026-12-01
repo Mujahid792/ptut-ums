@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Assign Technician — {{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+<div class="ptut-page-head mb-4">
+  <a href="{% url 'management:dashboard' %}" class="back-arrow">←</a>
+  <h3 class="mb-0">Assign Technician</h3>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="ptut-card">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+          <h4 class="text-maroon mb-1">Complaint #{{ complaint.complaint_id }}</h4>
+          <p class="text-muted mb-0">{{ complaint.category.name }} | {{ complaint.location }}</p>
+        </div>
+        <span class="ptut-pill ptut-pill-{{ complaint.priority|lower }}">
+          {{ complaint.get_priority_display }} Priority
+        </span>
+      </div>
+
+      <div class="mb-4">
+        <small class="text-muted d-block fw-bold">Issue Description:</small>
+        <p class="bg-light p-3 rounded mt-2 mb-0">{{ complaint.description }}</p>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Select Technician</label>
+          <select name="technician" class="form-select" required>
+            <option value="" disabled selected>-- Choose a technician --</option>
+            {% for tech in technicians %}
+              <option value="{{ tech.pk }}">{{ tech.user.get_full_name|default:tech.user.username }} ({{ tech.specialization|default:"General" }})</option>
+            {% endfor %}
+          </select>
+          {% if not technicians %}
+            <small class="text-danger d-block mt-1">No available technicians found. Add them in the Admin panel.</small>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-bold">Assignment Note (Optional)</label>
+          <textarea name="note" class="form-control" rows="3" placeholder="e.g., Please bring ladder..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-ptut w-100" {% if not technicians %}disabled{% endif %}>
+          Assign Task
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

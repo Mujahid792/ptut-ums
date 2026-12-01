@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Buildings — PTUT UMS{% endblock %}
+
+{% block content %}
+<h2 class="ptut-page-title mb-4">Campus Buildings</h2>
+
+<div class="ptut-two-col">
+  <!-- Left: Add Form -->
+  <div class="ptut-card">
+    <h4>Add New Building</h4>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-bold">Building Name</label>
+        {{ form.name }}
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-bold">Building Code (Optional)</label>
+        {{ form.code }}
+      </div>
+      <button type="submit" class="btn btn-ptut w-100">+ Add Building</button>
+    </form>
+  </div>
+
+  <!-- Right: List -->
+  <div class="ptut-card">
+    <h4>Existing Buildings</h4>
+    <table class="ptut-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Floors</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for building in buildings %}
+        <tr>
+          <td><strong>{{ building.name }}</strong></td>
+          <td>{{ building.code|default:"N/A" }}</td>
+          <td>{{ building.floors.count }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" class="text-center text-muted py-4">No buildings added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

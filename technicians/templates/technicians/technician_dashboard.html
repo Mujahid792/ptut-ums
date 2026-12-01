@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Technician Dashboard — PTUT UMS{% endblock %}
+
+{% block content %}
+<h2 class="ptut-page-title">Welcome, {{ user.first_name|default:user.username }}!</h2>
+<p class="text-muted">Maintenance Technician Dashboard</p>
+
+<div class="ptut-stats mt-4">
+  <div class="ptut-stat blue">
+    <span class="icon">🔧</span>
+    <div>
+      <strong>{{ stats.assigned }}</strong>
+      <small>Assigned Tasks</small>
+    </div>
+  </div>
+  <div class="ptut-stat orange">
+    <span class="icon">⏱</span>
+    <div>
+      <strong>{{ stats.in_progress }}</strong>
+      <small>In Progress</small>
+    </div>
+  </div>
+  <div class="ptut-stat green">
+    <span class="icon">✔</span>
+    <div>
+      <strong>{{ stats.resolved }}</strong>
+      <small>Completed</small>
+    </div>
+  </div>
+</div>
+
+<div class="ptut-card mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Recent Assignments</h4>
+    <a href="{% url 'technicians:assigned' %}" class="btn btn-sm btn-outline-secondary">View All Tasks</a>
+  </div>
+
+  <table class="ptut-table">
+    <thead>
+      <tr>
+        <th>Complaint ID</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for assignment in assignments|slice:":5" %}
+      <tr>
+        <td><strong>{{ assignment.complaint.complaint_id }}</strong></td>
+        <td>{{ assignment.complaint.category.name }}</td>
+        <td>
+          <span class="ptut-pill ptut-pill-{{ assignment.complaint.status|lower }}">
+            {{ assignment.complaint.get_status_display }}
+          </span>
+        </td>
+        <td>
+          <a href="{% url 'technicians:update_status' assignment.pk %}" class="btn btn-sm btn-ptut">Update</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="text-center text-muted py-3">You have no recent assignments.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

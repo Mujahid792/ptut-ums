@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Rooms — PTUT UMS{% endblock %}
+
+{% block content %}
+<h2 class="ptut-page-title mb-4">Campus Rooms</h2>
+
+<div class="ptut-two-col">
+  <!-- Left: Add Form -->
+  <div class="ptut-card">
+    <h4>Add New Room</h4>
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label fw-bold">Select Floor</label>
+        {{ form.floor }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-bold">Room Name / Number</label>
+        {{ form.name }}
+      </div>
+
+      <!-- THIS IS THE CRUCIAL FIELD YOU MISSED -->
+      <div class="mb-4">
+        <label class="form-label fw-bold text-maroon">Assign to Department *</label>
+        {{ form.department }}
+        <small class="text-muted d-block mt-1">You MUST select a department for this room to appear in the student dropdown.</small>
+      </div>
+
+      <button type="submit" class="btn btn-ptut w-100">+ Add Room</button>
+    </form>
+  </div>
+
+  <!-- Right: List -->
+  <div class="ptut-card">
+    <h4>Existing Rooms</h4>
+    <table class="ptut-table">
+      <thead>
+        <tr>
+          <th>Room</th>
+          <th>Department</th> <!-- CHANGED FROM BUILDING -->
+          <th>Floor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room in rooms %}
+        <tr>
+          <td><strong>{{ room.name }}</strong></td>
+          <td>
+            {% if room.department %}
+              <span class="badge bg-secondary">{{ room.department.name }}</span>
+            {% else %}
+              <span class="text-danger">Not Assigned</span>
+            {% endif %}
+          </td>
+          <td>Floor {{ room.floor.number }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" class="text-center text-muted py-4">No rooms added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

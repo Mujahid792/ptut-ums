@@ -1,0 +1,86 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+
+from .forms import ComplaintForm, FeedbackForm
+from .models import Complaint, ComplaintImage, ComplaintStatusHistory, ComplaintFeedback
+from .utils import generate_complaint_id
+from locations.models import Department, Room
+
+
+# --- 1. SUBMIT COMPLAINT ---
+@login_required
+def submit_complaint(request):
+    # Get the room ID from the URL (e.g., ?room=101)
+    room_id = request.GET.get('room')
+    initial_data = {}
+
+    if room_id:
+        try:
+            room = Room.objects.get(id=room_id)
+            initial_data['location'] = room.id
+        except Room.DoesNotExist:
+            pass
+
+    if request.method == "POST":
+        form = ComplaintForm(request.POST)
+        images = request.FILES.getlist("images")
+        if form.is_valid():
+            # ... (your existing save code) ...
+            pass
+    else:
+        # Pass the initial_data to the form
+        form = ComplaintForm(initial=initial_data)
+
+    departments = Department.objects.prefetch_related('room_set__floor').all()
+
+    return render(request, "complaints/submit_complaint.html", {
+        "form": form,
+        "departments": departments,
+    })
+
+
+# --- 2. COMPLAINT LIST ---
+@login_required
+def complaint_list(request):
+    qs = Complaint.objects.select_related("category", "student")
+    if request.user.role in ["STUDENT", "TEACHER", "FACULTY"]:
+        qs = qs.filter(student=request.user)
+    return render(request, "complaints/complaint_list.html", {"complaints": qs})
+
+
+# --- 3. COMPLAINT DETAIL ---
+@login_required
+def complaint_detail(request, pk):
+    complaint = get_object_or_404(Complaint, pk=pk)
+    return render(request, "complaints/complaint_detail.html", {"complaint": complaint})
+
+
+# --- 4. TRACK COMPLAINT ---
+def track_complaint(request):
+    complaint = None
+    cid = request.GET.get("complaint_id")
+    if cid:
+        complaint = Complaint.objects.filter(complaint_id__iexact=cid).first()
+    history = complaint.history.all() if complaint else []
+    return render(request, "complaints/track_complaint.html",
+                  {"complaint": complaint, "history": history, "cid": cid or ""})
+
+
+# --- 5. FEEDBACK ---
+@login_required
+def give_feedback(request, pk):
+    complaint = get_object_or_404(Complaint, pk=pk, student=request.user)
+    if hasattr(complaint, "feedback"):
+        return redirect("complaints:detail", pk=pk)
+    if request.method == "POST":
+        form = FeedbackForm(request.POST)
+        if form.is_valid():
+            fb = form.save(commit=False)
+            fb.complaint = complaint
+            fb.save()
+            messages.success(request, "Thank you for your feedback!")
+            return redirect("complaints:detail", pk=pk)
+    else:
+        form = FeedbackForm()
+    return render(request, "complaints/feedback_form.html", {"form": form, "complaint": complaint})

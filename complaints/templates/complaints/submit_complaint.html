@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Submit Complaint — PTUT UMS{% endblock %}
+
+{% block content %}
+<div class="ptut-page-head mb-4">
+  <a href="{% url 'complaints:list' %}" class="back-arrow">←</a>
+  <h3 class="mb-0">Submit a Complaint</h3>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="ptut-form-grid">
+  {% csrf_token %}
+
+  <!-- Left Side: Form Fields -->
+  <div class="ptut-card">
+
+    <!-- 1. COMPLAINT CATEGORY -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">Complaint Category</label>
+      {{ form.category }}
+    </div>
+
+    <!-- 2. COMBINED LOCATION (Grouped by Department) -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">Location (Department & Room)</label>
+      <select name="location" id="id_location" class="form-select" required>
+        <option value="">-- Select a Department & Room --</option>
+
+        {% for dept in departments %}
+          <optgroup label="{{ dept.name }}">
+            {% for room in dept.room_set.all %}
+              <option value="{{ room.id }}">
+                <!-- CHANGED: Removed building name -->
+                {{ room.name }} (Floor {{ room.floor.number }})
+              </option>
+            {% empty %}
+              <option value="" disabled>-- No rooms added to this department yet --</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <small class="text-muted">Select the room where the issue is located.</small>
+    </div>
+
+    <!-- 3. PRIORITY -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">Priority</label>
+      {{ form.priority }}
+    </div>
+
+    <!-- 4. DESCRIPTION -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">Description *</label>
+      {{ form.description }}
+      <small class="text-muted d-block text-end">Max 500 characters</small>
+    </div>
+
+    <button type="submit" class="btn btn-ptut w-100 mt-2">🚀 Submit Complaint</button>
+  </div>
+
+  <!-- Right Side: Upload -->
+  <div class="ptut-card d-flex flex-column">
+    <label class="form-label fw-bold">Upload Images (Optional)</label>
+
+    <label class="upload-zone flex-grow-1">
+      <input type="file" name="images" multiple accept="image/*" hidden id="imageUpload">
+      <div class="text-center">
+        <div class="upload-icon mb-2" style="font-size: 40px;">☁️</div>
+        <p class="mb-1 fw-bold">Click to upload or drag & drop</p>
+        <small class="text-muted">(JPG, PNG)</small>
+      </div>
+    </label>
+  </div>
+</form>
+{% endblock %}

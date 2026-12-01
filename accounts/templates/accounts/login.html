@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PTUT UMS — Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="login-body">
+
+<div class="login-container">
+
+  <!-- Left Side Content (Overlay on image) -->
+  <div class="login-overlay-content">
+    <div class="login-brand">
+      <img src="{% static 'images/ptut-logo.png' %}" alt="PTUT" height="60">
+      <div>
+        <h1>PTUT</h1>
+        <p>Punjab Tianjin University<br>of Technology</p>
+      </div>
+    </div>
+    <h2>University Maintenance<br>Management System</h2>
+    <p class="login-tag">Report • Track • Resolve</p>
+  </div>
+
+  <!-- Right Side (Floating White Form) -->
+  <div class="login-form-wrapper">
+    <div class="login-card">
+      <h3 class="text-center">Welcome Back!</h3>
+      <p class="text-muted text-center mb-4">Sign in to continue</p>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- Username Input with Icon -->
+        <div class="mb-3">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+            <input type="text" name="username" class="form-control border-start-0" placeholder="Email or Username" required>
+          </div>
+        </div>
+
+        <!-- Password Input with Icon -->
+        <div class="mb-4">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+            <input type="password" name="password" class="form-control border-start-0" placeholder="Password" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-ptut w-100 py-2">Login</button>
+
+        <div class="text-center mt-4">
+          <a href="#" class="text-decoration-none text-muted small">Forgot Password?</a>
+          <div class="mt-2 text-muted small">or</div>
+          <a href="#" class="text-decoration-none text-muted small d-block mt-2">Contact Support</a>
+        </div>
+
+        <div class="text-center mt-4 pt-3 border-top">
+          <span class="text-muted small">Don't have an account?</span>
+          <a href="{% url 'accounts:register' %}" class="fw-bold text-decoration-none small" style="color: var(--ptut-maroon);">Register here</a>
+        </div>
+
+        {% if form.errors %}
+          <div class="alert alert-danger mt-3 py-2 text-center small">
+            Invalid username or password. Please try again.
+          </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Banner -->
+<div class="login-footer-banner">
+  A Well-Maintained Campus • A Better Learning Experience
+</div>
+
+</body>
+</html>

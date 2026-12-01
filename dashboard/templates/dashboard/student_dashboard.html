@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard — PTUT UMS{% endblock %}
+
+{% block content %}
+
+<!-- Full Width Welcome Banner -->
+<div class="ptut-welcome-banner mb-4">
+  <div class="d-flex justify-content-between align-items-center w-100">
+    <div>
+      <h1 class="welcome-title mb-2">Welcome, {{ user.first_name|default:user.username }}!</h1>
+      <p class="welcome-subtitle mb-0">Punjab Tianjin University of Technology</p>
+    </div>
+    <a href="{% url 'complaints:submit' %}" class="btn btn-ptut btn-lg">+ New Complaint</a>
+  </div>
+</div>
+
+<!-- Hero Banner -->
+<div class="ptut-hero mb-4" style="background: linear-gradient(135deg, rgba(27,42,74,.85), rgba(122,18,41,.65)), url('/static/images/campus-hero.jpg') center/cover; border-radius: 14px; color: #fff; padding: 40px; position: relative;">
+  <div style="position: relative; z-index: 2;">
+    <h3 class="mb-2" style="font-size: 32px; font-weight: 700;">Together for a<br>Better Campus</h3>
+    <p class="mb-0" style="font-size: 15px; opacity: 0.9;">Report maintenance issues easily and help us keep PTUT in top condition.</p>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="ptut-stats mb-4">
+  <div class="ptut-stat bg-soft-blue">
+    <span class="icon icon-blue">🔧</span>
+    <div>
+      <strong>{{ stats.total }}</strong>
+      <small>My Complaints</small>
+    </div>
+  </div>
+
+  <div class="ptut-stat bg-soft-green">
+    <span class="icon icon-green">✔</span>
+    <div>
+      <strong>{{ stats.resolved }}</strong>
+      <small>Resolved</small>
+    </div>
+  </div>
+
+  <div class="ptut-stat bg-soft-orange">
+    <span class="icon icon-orange">⏱</span>
+    <div>
+      <strong>{{ stats.in_progress }}</strong>
+      <small>In Progress</small>
+    </div>
+  </div>
+
+  <div class="ptut-stat bg-soft-purple">
+    <span class="icon icon-purple">⧗</span>
+    <div>
+      <strong>{{ stats.pending }}</strong>
+      <small>Pending</small>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Complaints Table -->
+<div class="ptut-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Recent Complaints</h4>
+    <a href="{% url 'complaints:list' %}" class="text-decoration-none fw-bold" style="color: var(--ptut-maroon);">View All →</a>
+  </div>
+
+  <table class="ptut-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in recent %}
+      <tr>
+        <td><strong>{{ c.complaint_id }}</strong></td>
+        <td>{{ c.category.name }}</td>
+        <td>
+          <span class="ptut-pill ptut-pill-{{ c.status|lower }}">
+            {{ c.get_status_display }}
+          </span>
+        </td>
+        <td>{{ c.created_at|date:"M d, Y" }}</td>
+        <td>
+          <a href="{% url 'complaints:detail' c.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" class="text-center text-muted py-4">
+          No complaints yet. <a href="{% url 'complaints:submit' %}">Submit one here</a>.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

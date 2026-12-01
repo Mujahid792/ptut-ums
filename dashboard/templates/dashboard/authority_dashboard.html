@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Authority Dashboard — PTUT UMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+  <div>
+    <h2 class="ptut-page-title mb-1">Maintenance Dashboard</h2>
+    <p class="text-muted mb-0">Overview of all campus complaints</p>
+  </div>
+  <a href="{% url 'complaints:list' %}" class="btn btn-ptut">View All Complaints</a>
+</div>
+
+<!-- Stats Row -->
+<div class="ptut-stats mb-4">
+  <div class="ptut-stat red">
+    <span class="icon">📋</span>
+    <div>
+      <strong>{{ stats.total }}</strong>
+      <small>Total Complaints</small>
+    </div>
+  </div>
+  <div class="ptut-stat blue">
+    <span class="icon">⏱</span>
+    <div>
+      <strong>{{ stats.pending }}</strong>
+      <small>Pending Review</small>
+    </div>
+  </div>
+  <div class="ptut-stat green">
+    <span class="icon">🔧</span>
+    <div>
+      <strong>{{ stats.assigned }}</strong>
+      <small>Assigned</small>
+    </div>
+  </div>
+  <div class="ptut-stat purple">
+    <span class="icon">✔</span>
+    <div>
+      <strong>{{ stats.resolved }}</strong>
+      <small>Resolved</small>
+    </div>
+  </div>
+</div>
+
+<div class="ptut-two-col">
+  <!-- Left: Donut Chart -->
+  <div class="ptut-card">
+    <h4>Complaints Overview</h4>
+    <div class="d-flex align-items-center justify-content-around mt-4">
+
+      <!-- Pure CSS Donut Chart -->
+      <div class="ptut-donut"></div>
+
+      <!-- Legend -->
+      <ul class="ptut-legend mb-0">
+        <li><span class="dot blue"></span> Pending Review <strong class="ms-auto">{{ stats.pending }}</strong></li>
+        <li><span class="dot green"></span> Assigned <strong class="ms-auto">{{ stats.assigned }}</strong></li>
+        <li><span class="dot orange"></span> In Progress <strong class="ms-auto">-</strong></li>
+        <li><span class="dot purple"></span> Resolved <strong class="ms-auto">{{ stats.resolved }}</strong></li>
+      </ul>
+
+    </div>
+  </div>
+
+  <!-- Right: Recent Complaints -->
+  <div class="ptut-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Recent Complaints</h4>
+      <a href="{% url 'complaints:list' %}" class="text-decoration-none fw-bold" style="color: var(--ptut-maroon);">View All →</a>
+    </div>
+
+    <table class="ptut-table">
+      <tbody>
+        {% for c in recent %}
+        <tr>
+          <td>
+            <a href="{% url 'complaints:detail' c.pk %}" class="text-decoration-none">
+              #{{ c.complaint_id }}
+            </a>
+          </td>
+          <td class="text-muted">{{ c.description|truncatechars:35 }}</td>
+          <td class="text-end">
+            <span class="ptut-pill ptut-pill-{{ c.status|lower }}">
+              {{ c.get_status_display }}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" class="text-center text-muted py-4">No recent complaints.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

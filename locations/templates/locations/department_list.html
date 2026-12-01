@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Departments — PTUT UMS{% endblock %}
+
+{% block content %}
+<h2 class="ptut-page-title mb-4">Campus Departments</h2>
+
+<div class="ptut-two-col">
+  <!-- Left: Add Form -->
+  <div class="ptut-card">
+    <h4>Add New Department</h4>
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-4">
+        <label class="form-label fw-bold">Department Name</label>
+        {{ form.name }}
+      </div>
+
+      <button type="submit" class="btn btn-ptut w-100 py-3">+ Add Department</button>
+    </form>
+  </div>
+
+  <!-- Right: List -->
+  <div class="ptut-card">
+    <h4>Existing Departments</h4>
+    <table class="ptut-table">
+      <thead>
+        <tr>
+          <th>Department Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dept in departments %}
+        <tr>
+          <td><strong>{{ dept.name }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td class="text-center text-muted py-4">No departments added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
