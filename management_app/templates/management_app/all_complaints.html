@@ -6,6 +6,16 @@
   <h2 class="ptut-page-title mb-0">All Complaints</h2>
 </div>
 
+<!-- Filter Bar -->
+
+<div class="mb-4 d-flex gap-2 flex-wrap">
+  <a href="?status=ALL" class="btn filter-btn {% if current_filter == 'ALL' %}active-filter{% endif %}">All</a>
+  <a href="?status=PENDING_REVIEW" class="btn filter-btn {% if current_filter == 'PENDING_REVIEW' %}active-filter{% endif %}">Pending Review</a>
+  <a href="?status=ASSIGNED" class="btn filter-btn {% if current_filter == 'ASSIGNED' %}active-filter{% endif %}">Assigned</a>
+  <a href="?status=IN_PROGRESS" class="btn filter-btn {% if current_filter == 'IN_PROGRESS' %}active-filter{% endif %}">In Progress</a>
+  <a href="?status=RESOLVED" class="btn filter-btn {% if current_filter == 'RESOLVED' %}active-filter{% endif %}">Resolved</a>
+</div>
+
 <div class="ptut-card">
   <table class="ptut-table">
     <thead>
@@ -22,10 +32,14 @@
     <tbody>
       {% for complaint in complaints %}
       <tr>
-        <td><strong>{{ complaint.complaint_id }}</strong></td>
-        <td>{{ complaint.student.get_full_name|default:complaint.student.username }}</td>
+        <td>
+          <a href="{% url 'complaints:detail' complaint.pk %}" class="text-decoration-none fw-bold" style="color: var(--ptut-maroon);">
+            {{ complaint.complaint_id }}
+          </a>
+        </td>
+        <td class="text-muted">{{ complaint.student.get_full_name|default:complaint.student.username }}</td>
         <td>{{ complaint.category.name }}</td>
-        <td>{{ complaint.created_at|date:"M d, Y" }}</td>
+        <td class="text-muted">{{ complaint.created_at|date:"M d, Y" }}</td>
         <td>
           <span class="ptut-pill ptut-pill-{{ complaint.priority|lower }}">
             {{ complaint.get_priority_display }}
@@ -48,7 +62,7 @@
       </tr>
       {% empty %}
       <tr>
-        <td colspan="7" class="text-center text-muted py-4">No complaints found in the system.</td>
+        <td colspan="7" class="text-center text-muted py-4">No complaints found for this filter.</td>
       </tr>
       {% endfor %}
     </tbody>

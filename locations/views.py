@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from accounts.decorators import role_required
 from .models import Building, Floor, Room, Department
@@ -32,7 +32,6 @@ def floor_list(request):
 
 @role_required("AUTHORITY", "ADMIN")
 def room_list(request):
-    # Added department to select_related
     rooms = Room.objects.select_related("floor__department", "department").all()
     if request.method == "POST":
         form = RoomForm(request.POST)
@@ -56,3 +55,69 @@ def department_list(request):
     else:
         form = DepartmentForm()
     return render(request, "locations/department_list.html", {"departments": departments, "form": form})
+
+# ==========================================
+# DELETE VIEWS
+# ==========================================
+@role_required("AUTHORITY", "ADMIN")
+def delete_department(request, pk):
+    dept = get_object_or_404(Department, pk=pk)
+    dept.delete()
+    messages.success(request, "Department deleted successfully.")
+    return redirect("locations:departments")
+
+@role_required("AUTHORITY", "ADMIN")
+def delete_floor(request, pk):
+    floor = get_object_or_404(Floor, pk=pk)
+    floor.delete()
+    messages.success(request, "Floor deleted successfully.")
+    return redirect("locations:floors")
+
+@role_required("AUTHORITY", "ADMIN")
+def delete_room(request, pk):
+    room = get_object_or_404(Room, pk=pk)
+    room.delete()
+    messages.success(request, "Room deleted successfully.")
+    return redirect("locations:rooms")
+
+# ==========================================
+# EDIT VIEWS
+# ==========================================
+@role_required("AUTHORITY", "ADMIN")
+def edit_department(request, pk):
+    dept = get_object_or_404(Department, pk=pk)
+    if request.method == "POST":
+        form = DepartmentForm(request.POST, instance=dept)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Department updated successfully.")
+            return redirect("locations:departments")
+    else:
+        form = DepartmentForm(instance=dept)
+    return render(request, "locations/edit_department.html", {"form": form, "dept": dept})
+
+@role_required("AUTHORITY", "ADMIN")
+def edit_floor(request, pk):
+    floor = get_object_or_404(Floor, pk=pk)
+    if request.method == "POST":
+        form = FloorForm(request.POST, instance=floor)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Floor updated successfully.")
+            return redirect("locations:floors")
+    else:
+        form = FloorForm(instance=floor)
+    return render(request, "locations/edit_floor.html", {"form": form, "floor": floor})
+
+@role_required("AUTHORITY", "ADMIN")
+def edit_room(request, pk):
+    room = get_object_or_404(Room, pk=pk)
+    if request.method == "POST":
+        form = RoomForm(request.POST, instance=room)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Room updated successfully.")
+            return redirect("locations:rooms")
+    else:
+        form = RoomForm(instance=room)
+    return render(request, "locations/edit_room.html", {"form": form, "room": room})

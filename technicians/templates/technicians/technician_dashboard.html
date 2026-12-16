@@ -2,26 +2,44 @@
 {% block title %}Technician Dashboard — PTUT UMS{% endblock %}
 
 {% block content %}
-<h2 class="ptut-page-title">Welcome, {{ user.first_name|default:user.username }}!</h2>
-<p class="text-muted">Maintenance Technician Dashboard</p>
 
+<!-- Full Width Welcome Banner -->
+<div class="ptut-welcome-banner mb-4">
+  <div class="d-flex justify-content-between align-items-center w-100">
+    <div>
+      <h1 class="welcome-title mb-2">Welcome, {{ user.first_name|default:user.username }}!</h1>
+      <p class="welcome-subtitle mb-0">Punjab Tianjin University of Technology</p>
+    </div>
+    <a href="{% url 'technicians:assigned' %}" class="btn btn-ptut btn-lg">View My Tasks</a>
+  </div>
+</div>
+
+<!-- Hero Banner -->
+<div class="ptut-hero mb-4" style="background: linear-gradient(135deg, rgba(27,42,74,.85), rgba(122,18,41,.65)), url('/static/images/campus-hero.jpg') center/cover; border-radius: 14px; color: #fff; padding: 40px; position: relative;">
+  <div style="position: relative; z-index: 2;">
+    <h3 class="mb-2" style="font-size: 32px; font-weight: 700;">Ready to Fix<br>the Campus</h3>
+    <p class="mb-0" style="font-size: 15px; opacity: 0.9;">Check your assigned tasks and update the status of your repairs.</p>
+  </div>
+</div>
+
+<!-- Colorful Stats Row -->
 <div class="ptut-stats mt-4">
-  <div class="ptut-stat blue">
-    <span class="icon">🔧</span>
+  <div class="ptut-stat bg-soft-blue">
+    <span class="icon icon-blue">🔧</span>
     <div>
       <strong>{{ stats.assigned }}</strong>
       <small>Assigned Tasks</small>
     </div>
   </div>
-  <div class="ptut-stat orange">
-    <span class="icon">⏱</span>
+  <div class="ptut-stat bg-soft-orange">
+    <span class="icon icon-orange">⏱</span>
     <div>
       <strong>{{ stats.in_progress }}</strong>
       <small>In Progress</small>
     </div>
   </div>
-  <div class="ptut-stat green">
-    <span class="icon">✔</span>
+  <div class="ptut-stat bg-soft-green">
+    <span class="icon icon-green">✔</span>
     <div>
       <strong>{{ stats.resolved }}</strong>
       <small>Completed</small>

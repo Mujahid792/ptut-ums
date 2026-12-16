@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PTUT - University Maintenance Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* --- MODERN GLASS NAVBAR --- */
+    .modern-nav {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      padding: 15px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* --- HERO SECTION --- */
+    .landing-hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.7) 100%),
+                  url('/static/images/campus-hero.jpg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 100px 20px;
+    }
+
+    .hero-glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      padding: 60px 40px;
+      max-width: 900px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .landing-title {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    .landing-subtitle {
+      font-size: 20px;
+      color: #facc15;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 30px;
+    }
+
+    .btn-modern-primary {
+      background: var(--ptut-maroon);
+      color: #fff;
+      padding: 16px 40px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 18px;
+      border: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px rgba(122, 18, 41, 0.4);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-modern-primary:hover {
+      background: var(--ptut-maroon-dark);
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px rgba(122, 18, 41, 0.6);
+      color: #fff;
+    }
+
+    .btn-modern-outline {
+      background: transparent;
+      color: #fff;
+      padding: 16px 40px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 18px;
+      border: 2px solid rgba(255,255,255,0.5);
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-modern-outline:hover {
+      background: #fff;
+      color: var(--ptut-blue);
+      transform: translateY(-3px);
+    }
+
+    /* --- BENEFITS SECTION --- */
+    .benefits-section {
+      padding: 60px 0;
+      background: #fff;
+    }
+    .benefit-image-wrapper {
+      position: relative;
+    }
+    .floating-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      position: absolute;
+      border-left: 5px solid var(--ptut-maroon);
+      animation: float 6s ease-in-out infinite;
+      z-index: 2;
+    }
+    .floating-card.card-1 { top: 10%; left: -5%; }
+    .floating-card.card-2 { bottom: 10%; right: -5%; border-left-color: var(--ptut-green); animation-delay: 2s;}
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .benefit-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+    .benefit-list li {
+      font-size: 18px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      color: var(--ptut-text);
+    }
+    .benefit-list i {
+      color: var(--ptut-green);
+      font-size: 24px;
+      margin-right: 15px;
+    }
+
+    /* --- COMBINED FEATURES & PROCESS --- */
+    .combined-section {
+      padding: 50px 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f4f8 100%);
+      border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* Modern Cards */
+    .modern-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 30px;
+      text-align: center;
+      border: 1px solid rgba(0,0,0,0.03);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+      transition: all 0.4s ease;
+      height: 100%;
+    }
+    .modern-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      border-color: rgba(122, 18, 41, 0.2);
+    }
+
+    /* Colored Icon Boxes */
+    .icon-box {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 20px auto;
+      transition: all 0.3s ease;
+    }
+    .icon-maroon { background: rgba(122, 18, 41, 0.1); color: var(--ptut-maroon); }
+    .icon-blue { background: rgba(27, 42, 74, 0.1); color: var(--ptut-blue); }
+    .icon-gold { background: rgba(250, 204, 21, 0.15); color: #ca8a04; }
+
+    .modern-card:hover .icon-box { transform: scale(1.1) rotate(5deg); }
+
+    /* Process Steps */
+    .process-row { margin-top: 30px; }
+
+    .process-step {
+      text-align: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Connecting Line */
+    .process-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50px;
+      right: -20%;
+      width: 40%;
+      height: 2px;
+      background: rgba(0,0,0,0.05);
+      z-index: 0;
+    }
+
+    .step-number {
+      width: 80px;
+      height: 80px;
+      background: #fff;
+      border: 2px solid rgba(122, 18, 41, 0.2);
+      color: var(--ptut-maroon);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      margin: 0 auto 20px auto;
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+    }
+    .process-step:hover .step-number {
+      background: var(--ptut-maroon);
+      color: #fff;
+      transform: scale(1.1);
+      border-color: var(--ptut-maroon);
+    }
+
+    @media (min-width: 992px) {
+      .benefit-image-wrapper { margin-bottom: 0 !important; }
+    }
+    @media (max-width: 768px) {
+      .process-step:not(:last-child)::after { display: none; }
+    }
+
+    /* --- FOOTER --- */
+    .landing-footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 60px 0 30px 0;
+    }
+    .hover-white:hover { color: #fff !important; }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="modern-nav">
+    <!-- Logo Section -->
+    <a href="{% url 'home' %}" class="d-flex align-items-center gap-3 text-decoration-none">
+      <img src="{% static 'images/ptut-logo.png' %}" alt="PTUT Logo" style="height: 60px; width: auto;">
+      <!-- ADDED ASTC LOGO HERE -->
+      <img src="{% static 'images/astc-logo.png' %}" alt="ASTC Logo" style="height: 50px; width: auto;">
+      <div>
+        <h4 class="mb-0 fw-bold text-white" style="letter-spacing: 1px;">PTUT</h4>
+        <p class="mb-0 small text-light opacity-75">Punjab Tianjin University of Technology</p>
+      </div>
+    </a>
+    <div>
+      <a href="{% url 'accounts:login' %}" class="btn-modern-outline" style="padding: 10px 30px; font-size: 16px;">Login</a>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <div class="landing-hero">
+    <div class="hero-glass-card">
+      <h1 class="landing-title">University Maintenance<br>Management System</h1>
+      <p class="landing-subtitle">Report • Track • Resolve</p>
+      <p class="lead mb-4" style="max-width: 700px; margin: 0 auto; opacity: 0.9; font-size: 18px; font-weight: 300;">
+        A centralized platform for students, faculty, and administration to easily report campus maintenance issues, track their progress in real-time, and ensure a better learning environment.
+      </p>
+
+      <div class="d-flex justify-content-center flex-wrap gap-3">
+        <a href="{% url 'accounts:login' %}" class="btn-modern-primary">Sign In to Your Account</a>
+        <a href="{% url 'accounts:register' %}" class="btn-modern-outline">Create New Account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BENEFITS SECTION -->
+  <div class="benefits-section">
+    <div class="container">
+      <div class="row align-items-center">
+
+        <!-- Left Side: Image with floating cards -->
+        <div class="col-lg-6 mb-4 mb-lg-0">
+          <div class="benefit-image-wrapper">
+            <img src="{% static 'images/campus-hero.jpg' %}" alt="Campus" class="img-fluid rounded-4 shadow-lg">
+
+            <!-- Floating Card 1 -->
+            <div class="floating-card card-1">
+              <div class="d-flex align-items-center gap-3">
+                <div class="bg-light p-3 rounded-circle text-success" style="font-size: 24px;">✔</div>
+                <div>
+                  <h6 class="mb-0 fw-bold">Complaint Resolved</h6>
+                  <small class="text-muted">Room 211 • 2 mins ago</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Card 2 -->
+            <div class="floating-card card-2">
+              <div class="d-flex align-items-center gap-3">
+                <div class="bg-light p-3 rounded-circle text-warning" style="font-size: 24px;">⚡</div>
+                <div>
+                  <h6 class="mb-0 fw-bold">New Assignment</h6>
+                  <small class="text-muted">Electrical • High Priority</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Text -->
+        <div class="col-lg-6 ps-lg-5">
+          <h6 class="text-uppercase fw-bold" style="color: var(--ptut-maroon); letter-spacing: 2px;">Why Choose Us</h6>
+          <h2 class="fw-bold mb-3" style="color: var(--ptut-blue); font-size: 36px; line-height: 1.2;">A Smarter Way to Maintain Your Campus</h2>
+          <p class="text-muted mb-3" style="font-size: 17px;">We replace paper forms and phone calls with a seamless digital experience. Your issues are tracked, prioritized, and resolved faster than ever before.</p>
+
+          <ul class="benefit-list">
+            <li><i class="bi bi-check-circle-fill"></i> 100% Digital Process (No paper required)</li>
+            <li><i class="bi bi-check-circle-fill"></i> Instant SMS & In-App Notifications</li>
+            <li><i class="bi bi-check-circle-fill"></i> Specialized Technicians for every category</li>
+            <li><i class="bi bi-check-circle-fill"></i> Transparent feedback and rating system</li>
+          </ul>
+
+          <a href="{% url 'accounts:register' %}" class="btn-modern-primary" style="padding: 12px 30px; font-size: 16px;">Get Started Now</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- COMBINED FEATURES & PROCESS SECTION -->
+  <div class="combined-section">
+    <div class="container">
+
+      <!-- FEATURES -->
+      <div class="text-center mb-4">
+        <h6 class="text-uppercase fw-bold" style="color: var(--ptut-maroon); letter-spacing: 2px;">Features</h6>
+        <h2 class="fw-bold mb-2" style="color: var(--ptut-blue); font-size: 36px;">Everything You Need</h2>
+        <p class="text-muted" style="max-width: 600px; margin: 0 auto;">Built for speed, transparency, and efficiency.</p>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <!-- Feature 1 -->
+        <div class="col-md-4">
+          <div class="modern-card">
+            <div class="icon-box icon-maroon">
+              <i class="bi bi-megaphone"></i>
+            </div>
+            <h4 class="fw-bold">Easy Reporting</h4>
+            <p class="text-muted mb-0">Submit complaints in seconds. Attach photos and specify the exact room to help technicians find the issue faster.</p>
+          </div>
+        </div>
+        <!-- Feature 2 -->
+        <div class="col-md-4">
+          <div class="modern-card">
+            <div class="icon-box icon-blue">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <h4 class="fw-bold">Real-Time Tracking</h4>
+            <p class="text-muted mb-0">Never wonder if your complaint was seen. Track the status from "Pending Review" to "Resolved" instantly.</p>
+          </div>
+        </div>
+        <!-- Feature 3 -->
+        <div class="col-md-4">
+          <div class="modern-card">
+            <div class="icon-box icon-gold">
+              <i class="bi bi-person-check"></i>
+            </div>
+            <h4 class="fw-bold">Direct Assignment</h4>
+            <p class="text-muted mb-0">Higher authorities assign specialized technicians directly to your issue, ensuring it is fixed right the first time.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROCESS -->
+      <div class="text-center mb-4 mt-3">
+        <h6 class="text-uppercase fw-bold" style="color: var(--ptut-maroon); letter-spacing: 2px;">Process</h6>
+        <h2 class="fw-bold mb-2" style="color: var(--ptut-blue); font-size: 36px;">How It Works</h2>
+      </div>
+
+      <div class="row g-4 process-row">
+        <!-- Step 1 -->
+        <div class="col-md-4 process-step">
+          <div class="step-number">1</div>
+          <h4 class="fw-bold">Submit</h4>
+          <p class="text-muted">Log in and submit a complaint. Select the category (e.g., Electrical) and location.</p>
+        </div>
+        <!-- Step 2 -->
+        <div class="col-md-4 process-step">
+          <div class="step-number">2</div>
+          <h4 class="fw-bold">Track</h4>
+          <p class="text-muted">Receive notifications when an authority reviews your complaint and assigns a technician.</p>
+        </div>
+        <!-- Step 3 -->
+        <div class="col-md-4 process-step">
+          <div class="step-number">3</div>
+          <h4 class="fw-bold">Resolve</h4>
+          <p class="text-muted">The technician fixes the issue and uploads proof. You can then leave feedback on the repair.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="landing-footer">
+    <div class="container text-center">
+
+      <!-- Logos in Footer -->
+      <div class="d-flex justify-content-center align-items-center gap-4 mb-3">
+        <img src="{% static 'images/ptut-logo.png' %}" alt="PTUT" style="height: 60px;">
+        <!-- ADDED ASTC LOGO HERE -->
+        <img src="{% static 'images/astc-logo.png' %}" alt="ASTC" style="height: 60px;">
+      </div>
+
+      <h4 class="text-white fw-bold mb-3">Punjab Tianjin University of Technology</h4>
+      <p class="mb-4 opacity-75">A Well-Maintained Campus • A Better Learning Experience</p>
+
+      <div class="d-flex justify-content-center gap-4 mb-4">
+        <a href="{% url 'accounts:login' %}" class="text-light text-decoration-none hover-white">Login</a>
+        <a href="{% url 'accounts:register' %}" class="text-light text-decoration-none hover-white">Register</a>
+        <a href="#" class="text-light text-decoration-none hover-white">Contact Support</a>
+      </div>
+
+      <hr style="border-color: rgba(255,255,255,0.1);">
+      <small class="opacity-50">&copy; {% now "Y" %} PTUT-UMS. All rights reserved. | Powered by ASTC.</small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

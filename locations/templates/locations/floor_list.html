@@ -10,17 +10,14 @@
     <h4>Add New Floor</h4>
     <form method="post">
       {% csrf_token %}
-
       <div class="mb-3">
-        <label class="form-label fw-bold">Select Department</label> <!-- CHANGED -->
+        <label class="form-label fw-bold">Select Department</label>
         {{ form.department }}
       </div>
-
       <div class="mb-4">
         <label class="form-label fw-bold">Floor Number</label>
         {{ form.number }}
       </div>
-
       <button type="submit" class="btn btn-ptut w-100">+ Add Floor</button>
     </form>
   </div>
@@ -31,21 +28,26 @@
     <table class="ptut-table">
       <thead>
         <tr>
-          <th>Department</th> <!-- CHANGED -->
+          <th>Department</th>
           <th>Floor</th>
           <th>Rooms</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
         {% for floor in floors %}
         <tr>
-          <td>{{ floor.department.name }}</td> <!-- CHANGED -->
+          <td>{{ floor.department.name }}</td>
           <td><strong>Floor {{ floor.number }}</strong></td>
           <td>{{ floor.rooms.count }}</td>
+          <td>
+            <a href="{% url 'locations:edit_floor' floor.pk %}" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; padding: 4px 8px;">Edit</a>
+            <a href="{% url 'locations:delete_floor' floor.pk %}" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 4px 8px;" onclick="return confirm('Delete this floor?');">Delete</a>
+          </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="3" class="text-center text-muted py-4">No floors added yet.</td>
+          <td colspan="4" class="text-center text-muted py-4">No floors added yet.</td>
         </tr>
         {% endfor %}
       </tbody>

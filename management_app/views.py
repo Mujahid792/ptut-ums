@@ -2,13 +2,15 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
+import csv
+from django.http import HttpResponse
 
 from accounts.decorators import role_required
 from complaints.models import Complaint, ComplaintStatusHistory, ComplaintCategory
 from complaints.forms import ComplaintCategoryForm
 from technicians.models import TechnicianProfile, TechnicianAssignment
 from .models import ReviewLog
-
+from notifications.services import notify_user
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
@@ -24,13 +26,18 @@ def authority_dashboard(request):
     return render(request, "management_app/authority_dashboard.html",
                   {"stats": stats, "recent": recent})
 
-
 @login_required
 @role_required("AUTHORITY", "ADMIN")
 def all_complaints(request):
     complaints = Complaint.objects.all().order_by("-created_at")
-    return render(request, "management_app/all_complaints.html", {"complaints": complaints})
+    status_filter = request.GET.get('status', 'ALL')
+    if status_filter != 'ALL':
+        complaints = complaints.filter(status=status_filter)
 
+    return render(request, "management_app/all_complaints.html", {
+        "complaints": complaints,
+        "current_filter": status_filter
+    })
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
@@ -52,7 +59,6 @@ def review_complaint(request, pk):
         messages.success(request, "Review saved.")
         return redirect("management:assign", pk=pk)
     return render(request, "management_app/review_complaint.html", {"complaint": complaint})
-
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
@@ -76,12 +82,22 @@ def assign_technician(request, pk):
             note=f"Assigned to {tech.user.get_full_name() or tech.user.username}.",
             changed_by=request.user)
 
+        # ==========================================
+        # EMAIL TRIGGER (Changed from SMS)
+        # ==========================================
+        notify_user(
+            user=complaint.student,
+            title="Technician Assigned",
+            message=f"Good news! A technician ({tech.user.get_full_name() or tech.user.username}) has been assigned to your complaint {complaint.complaint_id}.",
+            email=True # <-- NOW TRIGGERS EMAIL
+        )
+        # ==========================================
+
         messages.success(request, "Technician assigned successfully.")
         return redirect("management:dashboard")
 
     return render(request, "management_app/assign_technician.html",
                   {"complaint": complaint, "technicians": technicians})
-
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
@@ -89,7 +105,6 @@ def reports_view(request):
     by_cat = (Complaint.objects.values("category__name")
               .annotate(total=Count("id")).order_by("-total"))
     return render(request, "management_app/reports.html", {"by_cat": by_cat})
-
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
@@ -108,3 +123,27 @@ def manage_categories(request):
         "categories": categories,
         "form": form
     })
+
+@login_required
+@role_required("AUTHORITY", "ADMIN")
+def export_complaints_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="complaints_report.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Complaint ID', 'Student Name', 'Category', 'Location', 'Priority', 'Status', 'Date Submitted'])
+
+    complaints = Complaint.objects.all().order_by('-created_at')
+
+    for c in complaints:
+        writer.writerow([
+            c.complaint_id,
+            c.student.get_full_name() or c.student.username,
+            c.category.name,
+            str(c.location) if c.location else "N/A",
+            c.get_priority_display(),
+            c.get_status_display(),
+            c.created_at.strftime("%Y-%m-%d %H:%M"),
+        ])
+
+    return response

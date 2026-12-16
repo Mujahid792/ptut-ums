@@ -11,7 +11,6 @@ from locations.models import Department, Room
 # --- 1. SUBMIT COMPLAINT ---
 @login_required
 def submit_complaint(request):
-    # Get the room ID from the URL (e.g., ?room=101)
     room_id = request.GET.get('room')
     initial_data = {}
 
@@ -26,17 +25,31 @@ def submit_complaint(request):
         form = ComplaintForm(request.POST)
         images = request.FILES.getlist("images")
         if form.is_valid():
-            # ... (your existing save code) ...
-            pass
+            complaint = form.save(commit=False)
+            complaint.student = request.user
+            complaint.complaint_id = generate_complaint_id()
+            complaint.save()
+
+            for img in images:
+                ComplaintImage.objects.create(complaint=complaint, image=img)
+
+            ComplaintStatusHistory.objects.create(
+                complaint=complaint, status="PENDING_REVIEW",
+                note="Complaint submitted.", changed_by=request.user,
+            )
+            messages.success(request, f"Complaint {complaint.complaint_id} submitted.")
+            return redirect("complaints:detail", pk=complaint.pk)
     else:
-        # Pass the initial_data to the form
         form = ComplaintForm(initial=initial_data)
 
-    departments = Department.objects.prefetch_related('room_set__floor').all()
+    # Fetch departments and rooms for the cascading dropdown
+    departments = Department.objects.all()
+    rooms = Room.objects.select_related('floor', 'department').all()
 
     return render(request, "complaints/submit_complaint.html", {
         "form": form,
         "departments": departments,
+        "rooms": rooms,
     })
 
 
@@ -46,7 +59,15 @@ def complaint_list(request):
     qs = Complaint.objects.select_related("category", "student")
     if request.user.role in ["STUDENT", "TEACHER", "FACULTY"]:
         qs = qs.filter(student=request.user)
-    return render(request, "complaints/complaint_list.html", {"complaints": qs})
+
+    status_filter = request.GET.get('status', 'ALL')
+    if status_filter != 'ALL':
+        qs = qs.filter(status=status_filter)
+
+    return render(request, "complaints/complaint_list.html", {
+        "complaints": qs,
+        "current_filter": status_filter
+    })
 
 
 # --- 3. COMPLAINT DETAIL ---

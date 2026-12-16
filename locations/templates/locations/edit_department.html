@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="ptut-page-head mb-4">
+  <a href="{% url 'locations:departments' %}" class="back-arrow">←</a>
+  <h3 class="mb-0">Edit Department</h3>
+</div>
+<div class="ptut-card" style="max-width: 600px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-4">
+      <label class="form-label fw-bold">Department Name</label>
+      {{ form.name }}
+    </div>
+    <button type="submit" class="btn btn-ptut w-100">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

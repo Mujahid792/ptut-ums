@@ -1,10 +1,14 @@
 <header class="ptut-navbar">
-  <button class="btn text-dark border-0 fs-4">☰</button>
+  <!-- HAMBURGER BUTTON WITH ID -->
+  <button class="btn text-dark border-0 fs-4" id="menu-toggle">☰</button>
 
   <div class="ptut-navbar-right">
+    <!-- NOTIFICATION BELL WITH RED DOT -->
     <a href="{% url 'notifications:list' %}" class="text-dark text-decoration-none position-relative fs-5">
-      🔔
-      {% if user.notifications.count %}<span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>{% endif %}
+      <i class="bi bi-bell-fill"></i>
+      {% if unread_notifications_count > 0 %}
+        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+      {% endif %}
     </a>
 
     <div class="ptut-user">
@@ -20,3 +24,17 @@
     </div>
   </div>
 </header>
+
+<!-- JAVASCRIPT TO TOGGLE SIDEBAR ON MOBILE -->
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const toggleBtn = document.getElementById("menu-toggle");
+    const sidebar = document.querySelector(".ptut-sidebar");
+
+    if (toggleBtn && sidebar) {
+      toggleBtn.addEventListener("click", function() {
+        sidebar.classList.toggle("open");
+      });
+    }
+  });
+</script>

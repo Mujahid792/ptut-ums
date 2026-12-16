@@ -1,46 +1,70 @@
 {% extends 'base.html' %}
-{% block title %}Authority Dashboard — PTUT UMS{% endblock %}
+{% block title %}Maintenance Dashboard — PTUT UMS{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-end mb-4">
-  <div>
-    <h2 class="ptut-page-title mb-1">Maintenance Dashboard</h2>
-    <p class="text-muted mb-0">Overview of all campus complaints</p>
+
+<!-- Full Width Welcome Banner -->
+<div class="ptut-welcome-banner mb-4">
+  <div class="d-flex justify-content-between align-items-center w-100">
+    <div>
+      <h1 class="welcome-title mb-2">Welcome, {{ user.first_name|default:user.username }}!</h1>
+      <p class="welcome-subtitle mb-0">Punjab Tianjin University of Technology</p>
+    </div>
+    <a href="{% url 'management:all_complaints' %}" class="btn btn-ptut btn-lg">View All Complaints</a>
   </div>
-  <a href="{% url 'complaints:list' %}" class="btn btn-ptut">View All Complaints</a>
 </div>
 
-<!-- Stats Row -->
+<!-- Hero Banner -->
+<div class="ptut-hero mb-4" style="background: linear-gradient(135deg, rgba(27,42,74,.85), rgba(122,18,41,.65)), url('/static/images/campus-hero.jpg') center/cover; border-radius: 14px; color: #fff; padding: 40px; position: relative;">
+  <div style="position: relative; z-index: 2;">
+    <h3 class="mb-2" style="font-size: 32px; font-weight: 700;">Maintenance Dashboard<br>Overview</h3>
+    <p class="mb-0" style="font-size: 15px; opacity: 0.9;">Monitor, review, and assign campus complaints to technicians.</p>
+  </div>
+</div>
+
+<!-- Colorful Stats Row -->
 <div class="ptut-stats mb-4">
-  <div class="ptut-stat red">
-    <span class="icon">📋</span>
-    <div><strong>{{ stats.total }}</strong><small>Total Complaints</small></div>
+  <div class="ptut-stat bg-soft-red">
+    <div class="icon-wrapper icon-red"><i class="bi bi-clipboard-check-fill"></i></div>
+    <div class="stat-info">
+      <small>Total Complaints</small>
+      <strong>{{ stats.total }}</strong>
+    </div>
   </div>
-  <div class="ptut-stat blue">
-    <span class="icon">⏱</span>
-    <div><strong>{{ stats.pending }}</strong><small>Pending Review</small></div>
+  <div class="ptut-stat bg-soft-blue">
+    <div class="icon-wrapper icon-blue"><i class="bi bi-clock-fill"></i></div>
+    <div class="stat-info">
+      <small>Pending Review</small>
+      <strong>{{ stats.pending }}</strong>
+    </div>
   </div>
-  <div class="ptut-stat green">
-    <span class="icon">🔧</span>
-    <div><strong>{{ stats.assigned }}</strong><small>Assigned</small></div>
+  <div class="ptut-stat bg-soft-green">
+    <div class="icon-wrapper icon-green"><i class="bi bi-wrench"></i></div>
+    <div class="stat-info">
+      <small>Assigned</small>
+      <strong>{{ stats.assigned }}</strong>
+    </div>
   </div>
-  <div class="ptut-stat purple">
-    <span class="icon">✔</span>
-    <div><strong>{{ stats.resolved }}</strong><small>Resolved</small></div>
+  <div class="ptut-stat bg-soft-purple">
+    <div class="icon-wrapper icon-purple"><i class="bi bi-check-lg"></i></div>
+    <div class="stat-info">
+      <small>Resolved</small>
+      <strong>{{ stats.resolved }}</strong>
+    </div>
   </div>
 </div>
 
 <div class="ptut-two-col">
   <!-- Left: Donut Chart -->
   <div class="ptut-card">
-    <h4>Complaints Overview</h4>
-    <div class="d-flex align-items-center justify-content-around mt-4">
-      <div class="ptut-donut"></div>
-      <ul class="ptut-legend mb-0">
-        <li><span class="dot blue"></span> Pending Review <strong class="ms-auto">{{ stats.pending }}</strong></li>
-        <li><span class="dot green"></span> Assigned <strong class="ms-auto">{{ stats.assigned }}</strong></li>
-        <li><span class="dot orange"></span> In Progress <strong class="ms-auto">-</strong></li>
-        <li><span class="dot purple"></span> Resolved <strong class="ms-auto">{{ stats.resolved }}</strong></li>
+    <h4 class="mb-4">Complaints Overview</h4>
+    <div class="d-flex align-items-center justify-content-center gap-5">
+      <div class="donut-chart"></div>
+      <ul class="donut-legend mb-0">
+        <li><span class="dot dot-blue"></span> Pending Review <strong>{{ stats.pending }}%</strong></li>
+        <li><span class="dot dot-green"></span> Assigned <strong>{{ stats.assigned }}%</strong></li>
+        <li><span class="dot dot-orange"></span> In Progress <strong>-</strong></li>
+        <li><span class="dot dot-purple"></span> Resolved <strong>{{ stats.resolved }}%</strong></li>
       </ul>
     </div>
   </div>
@@ -49,17 +73,15 @@
   <div class="ptut-card">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h4 class="mb-0">Recent Complaints</h4>
-      <a href="{% url 'complaints:list' %}" class="text-decoration-none fw-bold" style="color: var(--ptut-maroon);">View All →</a>
+      <a href="{% url 'management:all_complaints' %}" class="text-decoration-none fw-bold" style="color: var(--ptut-maroon);">View All →</a>
     </div>
     <table class="ptut-table">
       <tbody>
         {% for c in recent %}
         <tr>
-          <td><a href="{% url 'complaints:detail' c.pk %}" class="text-decoration-none">#{{ c.complaint_id }}</a></td>
+          <td><a href="{% url 'complaints:detail' c.pk %}" class="text-decoration-none fw-bold text-maroon">#{{ c.complaint_id }}</a></td>
           <td class="text-muted">{{ c.description|truncatechars:35 }}</td>
-          <td class="text-end">
-            <span class="ptut-pill ptut-pill-{{ c.status|lower }}">{{ c.get_status_display }}</span>
-          </td>
+          <td class="text-end"><span class="ptut-pill ptut-pill-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
         </tr>
         {% empty %}
         <tr><td colspan="3" class="text-center text-muted py-4">No recent complaints.</td></tr>

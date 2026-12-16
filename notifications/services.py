@@ -1,26 +1,36 @@
 from decouple import config
 from .models import Notification
-
-try:
-    from twilio.rest import Client
-except ImportError:
-    Client = None
+from django.core.mail import send_mail
+from django.conf import settings
 
 
-def send_sms(to_number: str, body: str) -> bool:
-    sid = config("TWILIO_ACCOUNT_SID", default="")
-    token = config("TWILIO_AUTH_TOKEN", default="")
-    from_num = config("TWILIO_PHONE_NUMBER", default="")
-    if not (sid and token and from_num and Client):
-        return False
+def send_email_notification(to_email, subject, message):
     try:
-        Client(sid, token).messages.create(to=to_number, from_=from_num, body=body)
+        send_mail(
+            subject=subject,
+            message=message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[to_email],
+            fail_silently=False,
+        )
+        print(f"✅ Email sent to {to_email}")
         return True
-    except Exception:
+    except Exception as e:
+        print(f"❌ Failed to send email: {e}")
         return False
 
 
-def notify_user(user, title, message, sms=False):
+def notify_user(user, title, message, email=False):
+    # 1. Always save the In-App Notification
     Notification.objects.create(user=user, title=title, message=message)
-    if sms and getattr(user, "phone", ""):
-        send_sms(user.phone, f"[PTUT-UMS] {title}: {message}")
+    print(f"🔔 In-App Notification created for {user.username}: {title}")
+
+    # 2. Send Email if requested
+    if email and user.email:
+        send_email_notification(
+            to_email=user.email,
+            subject=f"[PTUT-UMS] {title}",
+            message=message
+        )
+    elif email:
+        print(f"⚠️ Email requested for {user.username}, but no email found.")

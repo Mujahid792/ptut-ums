@@ -1,6 +1,6 @@
 from pathlib import Path
 from decouple import config, Csv
-import os # Added for Render environment variables
+import os
 import dj_database_url
 
 # --- CLOUDINARY IMPORTS ---
@@ -10,7 +10,7 @@ import cloudinary.api
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = config("SECRET_KEY", default="dev-only-key")
+SECRET_KEY = config("SECRET_KEY", default="dev-only-key") # nosec B105
 DEBUG = config("DEBUG", default=True, cast=bool)
 
 # 1. Basic Allowed Hosts
@@ -46,7 +46,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware", # Required for serving static files on Render
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -66,32 +66,30 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        # --- ADD THIS LINE INSIDE THE LIST ---
+        "notifications.context_processors.unread_notifications",
     ]},
 }]
-
 WSGI_APPLICATION = "ptut_ums.wsgi.application"
 
 # ==========================================
 # DATABASE CONFIGURATION (Local & Render)
 # ==========================================
-if os.environ.get("DATABASE_URL"):
-    # Running on Render (Production)
-    DATABASES = {
-        "default": dj_database_url.config(conn_max_age=600, conn_health_checks=True)
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": config("DB_NAME"),
+        "USER": config("DB_USER"),
+        "PASSWORD": config("DB_PASSWORD"),
+        "HOST": config("DB_HOST"),
+        "PORT": config("DB_PORT", default="5432"),
+        "OPTIONS": {
+            "sslmode": "require",
+        },
+        "DISABLE_SERVER_SIDE_CURSORS": True,
+        "CONN_HEALTH_CHECKS": True,
     }
-else:
-    # Running Locally (Your existing PostgreSQL setup)
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": config("DB_NAME"),
-            "USER": config("DB_USER"),
-            "PASSWORD": config("DB_PASSWORD"),
-            "HOST": config("DB_HOST"),
-            "PORT": config("DB_PORT"),
-        }
-    }
-
+}
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -121,27 +119,38 @@ LOGOUT_REDIRECT_URL = "/accounts/login/"
 # ==========================================
 # CLOUDINARY CONFIGURATION
 # ==========================================
-# 1. Required by django-cloudinary-storage
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': config("CLOUDINARY_CLOUD_NAME"),
     'API_KEY': config("CLOUDINARY_API_KEY"),
     'API_SECRET': config("CLOUDINARY_API_SECRET"),
 }
 
-# 2. Required by the Cloudinary Python SDK
 cloudinary.config(
     cloud_name=config("CLOUDINARY_CLOUD_NAME"),
     api_key=config("CLOUDINARY_API_KEY"),
     api_secret=config("CLOUDINARY_API_SECRET"),
 )
 
-# Django 4.2+ uses STORAGES instead of DEFAULT_FILE_STORAGE
+# ==========================================
+# STORAGES CONFIGURATION (Django 5.1+)
+# ==========================================
 STORAGES = {
     "default": {
+        # Media files (user uploads) → Cloudinary
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 3. Use WhiteNoise for static files on Render
+        # Static files (CSS/JS) → WhiteNoise (local)
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+# ==========================================
+# EMAIL CONFIGURATION (Gmail SMTP)
+# ==========================================
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+DEFAULT_FROM_EMAIL = f"PTUT-UMS <{config('EMAIL_HOST_USER', default='noreply@ptut.edu.pk')}>"

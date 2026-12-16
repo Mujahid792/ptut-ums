@@ -10,12 +10,10 @@
     <h4>Add New Department</h4>
     <form method="post">
       {% csrf_token %}
-
       <div class="mb-4">
         <label class="form-label fw-bold">Department Name</label>
         {{ form.name }}
       </div>
-
       <button type="submit" class="btn btn-ptut w-100 py-3">+ Add Department</button>
     </form>
   </div>
@@ -27,16 +25,21 @@
       <thead>
         <tr>
           <th>Department Name</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
         {% for dept in departments %}
         <tr>
           <td><strong>{{ dept.name }}</strong></td>
+          <td>
+            <a href="{% url 'locations:edit_department' dept.pk %}" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; padding: 4px 8px;">Edit</a>
+            <a href="{% url 'locations:delete_department' dept.pk %}" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 4px 8px;" onclick="return confirm('Delete this department? It will delete all associated floors and rooms.');">Delete</a>
+          </td>
         </tr>
         {% empty %}
         <tr>
-          <td class="text-center text-muted py-4">No departments added yet.</td>
+          <td colspan="2" class="text-center text-muted py-4">No departments added yet.</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -19,35 +19,40 @@
       {{ form.category }}
     </div>
 
-    <!-- 2. COMBINED LOCATION (Grouped by Department) -->
+    <!-- 2. DEPARTMENT DROPDOWN (This is the filter) -->
     <div class="mb-3">
-      <label class="form-label fw-bold">Location (Department & Room)</label>
-      <select name="location" id="id_location" class="form-select" required>
-        <option value="">-- Select a Department & Room --</option>
-
+      <label class="form-label fw-bold">1. Select Department</label>
+      <select id="id_department_filter" class="form-select">
+        <option value="">-- All Departments --</option>
         {% for dept in departments %}
-          <optgroup label="{{ dept.name }}">
-            {% for room in dept.room_set.all %}
-              <option value="{{ room.id }}">
-                <!-- CHANGED: Removed building name -->
-                {{ room.name }} (Floor {{ room.floor.number }})
-              </option>
-            {% empty %}
-              <option value="" disabled>-- No rooms added to this department yet --</option>
-            {% endfor %}
-          </optgroup>
+          <option value="{{ dept.id }}">{{ dept.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="text-muted">Selecting a department will filter the rooms below.</small>
+    </div>
+
+    <!-- 3. LOCATION (ROOM) DROPDOWN -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">2. Select Room</label>
+      <select name="location" id="id_location" class="form-select" required>
+        <option value="">-- Select a Room --</option>
+        {% for room in rooms %}
+          <!-- The data-dept attribute is crucial for the JavaScript -->
+          <option value="{{ room.id }}" data-dept="{{ room.department.id|default:'' }}">
+            {{ room.name }} (Floor {{ room.floor.number }})
+          </option>
         {% endfor %}
       </select>
       <small class="text-muted">Select the room where the issue is located.</small>
     </div>
 
-    <!-- 3. PRIORITY -->
+    <!-- 4. PRIORITY -->
     <div class="mb-3">
       <label class="form-label fw-bold">Priority</label>
       {{ form.priority }}
     </div>
 
-    <!-- 4. DESCRIPTION -->
+    <!-- 5. DESCRIPTION -->
     <div class="mb-3">
       <label class="form-label fw-bold">Description *</label>
       {{ form.description }}
@@ -71,4 +76,35 @@
     </label>
   </div>
 </form>
+
+<!-- JAVASCRIPT FOR FILTERING -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const deptDropdown = document.getElementById("id_department_filter");
+    const roomDropdown = document.getElementById("id_location");
+
+    // Save all room options initially
+    const allRooms = Array.from(roomDropdown.options).filter(option => option.value !== "");
+
+    // When the department is changed
+    deptDropdown.addEventListener("change", function() {
+        const selectedDept = this.value;
+
+        // Reset the room selection
+        roomDropdown.value = "";
+
+        // Loop through all rooms and hide/show them
+        allRooms.forEach(room => {
+            const roomDept = room.getAttribute("data-dept");
+
+            // If "All Departments" is selected, OR the room matches the selected department
+            if (selectedDept === "" || roomDept === selectedDept) {
+                room.style.display = "block"; // Show
+            } else {
+                room.style.display = "none";  // Hide
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

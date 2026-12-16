@@ -4,20 +4,39 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h2 class="ptut-page-title mb-0">Notifications</h2>
+
+  <!-- Mark All as Read Button -->
+  {% if notifications %}
+    <a href="{% url 'notifications:mark_all' %}" class="btn btn-sm btn-outline-secondary">Mark All as Read</a>
+  {% endif %}
 </div>
 
 <div class="ptut-card p-0 overflow-hidden">
   <div class="list-group list-group-flush">
     {% for notification in notifications %}
       <div class="list-group-item p-4 {% if not notification.is_read %}bg-light{% endif %}">
-        <div class="d-flex w-100 justify-content-between align-items-center mb-2">
-          <h5 class="mb-1 fw-bold {% if not notification.is_read %}text-maroon{% endif %}">
-            {% if not notification.is_read %}<span class="badge bg-danger me-2">New</span>{% endif %}
-            {{ notification.title }}
-          </h5>
-          <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+        <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+          <div>
+            <h5 class="mb-1 fw-bold {% if not notification.is_read %}text-maroon{% endif %}">
+              {% if not notification.is_read %}<span class="badge bg-danger me-2">New</span>{% endif %}
+              {{ notification.title }}
+            </h5>
+            <p class="mb-0 text-muted">{{ notification.message }}</p>
+          </div>
+
+          <div class="text-end ms-3" style="min-width: 150px;">
+            <small class="text-muted d-block mb-2">{{ notification.created_at|timesince }} ago</small>
+
+            <!-- Mark as Read Button (Only shows if unread) -->
+            {% if not notification.is_read %}
+              <a href="{% url 'notifications:mark_read' notification.pk %}" class="btn btn-sm btn-ptut py-1 px-3" style="font-size: 12px;">
+                Mark as Read
+              </a>
+            {% else %}
+              <span class="text-success small fw-bold"><i class="bi bi-check-all"></i> Read</span>
+            {% endif %}
+          </div>
         </div>
-        <p class="mb-0 text-muted">{{ notification.message }}</p>
       </div>
     {% empty %}
       <div class="p-5 text-center text-muted">

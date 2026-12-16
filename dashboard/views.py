@@ -32,3 +32,11 @@ def index(request):
 
     # 4. Fallback
     return redirect("accounts:login")
+
+
+# ==========================================
+# Landing Page View
+# ==========================================
+def home_view(request):
+    # Always show the landing page, even if logged in
+    return render(request, "home.html")

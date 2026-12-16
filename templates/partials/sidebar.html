@@ -1,41 +1,53 @@
 {% load static %}
 <aside class="ptut-sidebar">
-  <div class="ptut-sidebar-brand">
+
+  <!-- Clickable Logo -->
+  <a href="{% url 'home_page' %}" class="ptut-sidebar-brand text-decoration-none">
     <img src="{% static 'images/ptut-logo.png' %}" alt="PTUT" height="42">
-    <span>PTUT</span>
-  </div>
+    <span style="color: #ffffff;">PTUT</span>
+  </a>
+
   <nav class="ptut-nav">
-    <!-- CHANGED THIS LINE TO INCLUDE TEACHERS AND FACULTY -->
+
+    <!-- 1. ALWAYS VISIBLE HOME LINK -->
+    <a href="{% url 'home_page' %}" class="ptut-nav-item"><i class="bi bi-house-door"></i> Home</a>
+
+    <!-- 2. ROLE-BASED LINKS -->
     {% if user.role == 'STUDENT' or user.role == 'TEACHER' or user.role == 'FACULTY' %}
-      <a href="{% url 'dashboard:index' %}" class="ptut-nav-item {% if request.path == '/dashboard/' %}active{% endif %}">🏠 Dashboard</a>
-      <a href="{% url 'complaints:submit' %}" class="ptut-nav-item {% if request.path == '/complaints/submit/' %}active{% endif %}">📝 Submit Complaint</a>
-      <a href="{% url 'complaints:list' %}" class="ptut-nav-item {% if request.path == '/complaints/' %}active{% endif %}">📋 My Complaints</a>
-      <a href="{% url 'complaints:track' %}" class="ptut-nav-item {% if request.path == '/complaints/track/' %}active{% endif %}">🔍 Track Complaint</a>
+      <a href="{% url 'dashboard:index' %}" class="ptut-nav-item {% if request.path == '/dashboard/' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{% url 'complaints:submit' %}" class="ptut-nav-item {% if request.path == '/complaints/submit/' %}active{% endif %}"><i class="bi bi-pencil-square"></i> Submit Complaint</a>
+      <a href="{% url 'complaints:list' %}" class="ptut-nav-item {% if request.path == '/complaints/' %}active{% endif %}"><i class="bi bi-list-task"></i> My Complaints</a>
+      <a href="{% url 'complaints:track' %}" class="ptut-nav-item {% if request.path == '/complaints/track/' %}active{% endif %}"><i class="bi bi-search"></i> Track Complaint</a>
+
+      <!-- NOTIFICATIONS WITH UNREAD COUNT -->
       <a href="{% url 'notifications:list' %}" class="ptut-nav-item {% if request.path == '/notifications/' %}active{% endif %}">
-        🔔 Notifications
-        {% if user.notifications.count %}<span class="ptut-badge">{{ user.notifications.count }}</span>{% endif %}
+        <i class="bi bi-bell"></i> Notifications
+        {% if unread_notifications_count > 0 %}
+          <span class="ptut-badge">{{ unread_notifications_count }}</span>
+        {% endif %}
       </a>
-      <a href="{% url 'accounts:profile' %}" class="ptut-nav-item {% if request.path == '/accounts/profile/' %}active{% endif %}">👤 Profile</a>
+
+      <a href="{% url 'accounts:profile' %}" class="ptut-nav-item {% if request.path == '/accounts/profile/' %}active{% endif %}"><i class="bi bi-person"></i> Profile</a>
 
     {% elif user.role == 'TECHNICIAN' %}
-      <a href="{% url 'technicians:dashboard' %}" class="ptut-nav-item {% if request.path == '/technician/' %}active{% endif %}">🏠 Dashboard</a>
-      <a href="{% url 'technicians:assigned' %}" class="ptut-nav-item {% if request.path == '/technician/assigned/' %}active{% endif %}">🔧 My Tasks</a>
-      <a href="{% url 'accounts:profile' %}" class="ptut-nav-item {% if request.path == '/accounts/profile/' %}active{% endif %}">👤 Profile</a>
+      <a href="{% url 'technicians:dashboard' %}" class="ptut-nav-item {% if request.path == '/technician/' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{% url 'technicians:assigned' %}" class="ptut-nav-item {% if request.path == '/technician/assigned/' %}active{% endif %}"><i class="bi bi-wrench"></i> My Tasks</a>
+      <a href="{% url 'accounts:profile' %}" class="ptut-nav-item {% if request.path == '/accounts/profile/' %}active{% endif %}"><i class="bi bi-person"></i> Profile</a>
 
     {% elif user.role == 'AUTHORITY' or user.role == 'ADMIN' or user.is_superuser %}
-      <a href="{% url 'management:dashboard' %}" class="ptut-nav-item {% if request.path == '/management/' %}active{% endif %}">🏠 Dashboard</a>
-      <a href="{% url 'management:all_complaints' %}" class="ptut-nav-item {% if request.path == '/management/all/' %}active{% endif %}">📋 All Complaints</a>
-      <a href="{% url 'management:categories' %}" class="ptut-nav-item {% if '/management/categories/' in request.path %}active{% endif %}">🏷️ Categories</a>
-      <a href="{% url 'locations:departments' %}" class="ptut-nav-item {% if '/locations/departments/' in request.path %}active{% endif %}">🏢 Departments</a>
-      <a href="{% url 'locations:floors' %}" class="ptut-nav-item {% if '/locations/floors/' in request.path %}active{% endif %}">🪜 Floors</a>
-      <a href="{% url 'locations:rooms' %}" class="ptut-nav-item {% if '/locations/rooms/' in request.path %}active{% endif %}">🚪 Rooms</a>
-      <a href="{% url 'management:reports' %}" class="ptut-nav-item {% if request.path == '/management/reports/' %}active{% endif %}">📈 Reports</a>
-      <a href="{% url 'accounts:user_management' %}" class="ptut-nav-item {% if request.path == '/accounts/users/' %}active{% endif %}">👥 Users</a>
+      <a href="{% url 'management:dashboard' %}" class="ptut-nav-item {% if request.path == '/management/' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{% url 'management:all_complaints' %}" class="ptut-nav-item {% if request.path == '/management/all/' %}active{% endif %}"><i class="bi bi-list-task"></i> All Complaints</a>
+      <a href="{% url 'management:categories' %}" class="ptut-nav-item {% if '/management/categories/' in request.path %}active{% endif %}"><i class="bi bi-tags"></i> Categories</a>
+      <a href="{% url 'locations:departments' %}" class="ptut-nav-item {% if '/locations/departments/' in request.path %}active{% endif %}"><i class="bi bi-building"></i> Departments</a>
+      <a href="{% url 'locations:floors' %}" class="ptut-nav-item {% if '/locations/floors/' in request.path %}active{% endif %}"><i class="bi bi-layers"></i> Floors</a>
+      <a href="{% url 'locations:rooms' %}" class="ptut-nav-item {% if '/locations/rooms/' in request.path %}active{% endif %}"><i class="bi bi-door-closed"></i> Rooms</a>
+      <a href="{% url 'management:reports' %}" class="ptut-nav-item {% if request.path == '/management/reports/' %}active{% endif %}"><i class="bi bi-bar-chart"></i> Reports</a>
+      <a href="{% url 'accounts:user_management' %}" class="ptut-nav-item {% if request.path == '/accounts/users/' %}active{% endif %}"><i class="bi bi-people"></i> Users</a>
     {% endif %}
 
-    <!-- Always show logout -->
+    <!-- 3. LOGOUT -->
     <div class="mt-auto pt-4">
-      <a href="{% url 'accounts:logout' %}" class="ptut-nav-item text-danger">↩ Logout</a>
+      <a href="{% url 'accounts:logout' %}" class="ptut-nav-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a>
     </div>
   </nav>
 </aside>

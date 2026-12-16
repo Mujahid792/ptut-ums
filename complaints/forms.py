@@ -2,7 +2,6 @@ from django import forms
 from .models import Complaint, ComplaintFeedback, ComplaintCategory
 from .choices import PRIORITY_CHOICES
 
-# 1. Form used by Students
 class ComplaintForm(forms.ModelForm):
     priority = forms.ChoiceField(
         choices=PRIORITY_CHOICES,
@@ -24,7 +23,6 @@ class ComplaintForm(forms.ModelForm):
             }),
         }
 
-# 2. Form used for Feedback
 class FeedbackForm(forms.ModelForm):
     class Meta:
         model = ComplaintFeedback
@@ -34,12 +32,11 @@ class FeedbackForm(forms.ModelForm):
             "comment": forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
         }
 
-# 3. Form used by Admin to add categories
 class ComplaintCategoryForm(forms.ModelForm):
     class Meta:
         model = ComplaintCategory
         fields = ["name", "code"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g., Plumber Problem"}),
-            "code": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g., PLUMBER"}), # CHANGED TO TextInput
+            "code": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g., PLUMBER"}),
         }
