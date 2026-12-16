@@ -29,9 +29,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
 
-    # --- CLOUDINARY APPS (Must be above staticfiles) ---
-    "cloudinary_storage",
+    # --- FIX: staticfiles BEFORE cloudinary_storage (for media-only usage) ---
     "django.contrib.staticfiles",
+    "cloudinary_storage",
     "cloudinary",
 
     # local apps
