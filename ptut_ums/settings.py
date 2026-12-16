@@ -10,7 +10,7 @@ import cloudinary.api
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = config("SECRET_KEY", default="dev-only-key") # nosec B105
+SECRET_KEY = config("SECRET_KEY", default="dev-only-key")  # nosec B105
 DEBUG = config("DEBUG", default=True, cast=bool)
 
 # 1. Basic Allowed Hosts
@@ -66,30 +66,32 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
-        # --- ADD THIS LINE INSIDE THE LIST ---
         "notifications.context_processors.unread_notifications",
     ]},
 }]
+
 WSGI_APPLICATION = "ptut_ums.wsgi.application"
 
 # ==========================================
 # DATABASE CONFIGURATION (Local & Render)
 # ==========================================
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": config("DB_NAME"),
-        "USER": config("DB_USER"),
-        "PASSWORD": config("DB_PASSWORD"),
-        "HOST": config("DB_HOST"),
-        "PORT": config("DB_PORT", default="5432"),
-        "OPTIONS": {
-            "sslmode": "require",
-        },
-        "DISABLE_SERVER_SIDE_CURSORS": True,
-        "CONN_HEALTH_CHECKS": True,
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(conn_max_age=600, conn_health_checks=True)
     }
-}
+else:
+    # Your local PostgreSQL (for development)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": config("DB_NAME"),
+            "USER": config("DB_USER"),
+            "PASSWORD": config("DB_PASSWORD"),
+            "HOST": config("DB_HOST"),
+            "PORT": config("DB_PORT", default="5432"),
+        }
+    }
+
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -136,14 +138,13 @@ cloudinary.config(
 # ==========================================
 STORAGES = {
     "default": {
-        # Media files (user uploads) → Cloudinary
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # Static files (CSS/JS) → WhiteNoise (local)
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
 # ==========================================
 # EMAIL CONFIGURATION (Gmail SMTP)
 # ==========================================
