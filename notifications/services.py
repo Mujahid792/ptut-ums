@@ -5,6 +5,7 @@ from django.conf import settings
 
 
 def send_email_notification(to_email, subject, message):
+    print(f"[EMAIL] Attempting send to {to_email}")
     try:
         send_mail(
             subject=subject,
@@ -13,10 +14,10 @@ def send_email_notification(to_email, subject, message):
             recipient_list=[to_email],
             fail_silently=False,
         )
-        print(f"✅ Email sent to {to_email}")
+        print(f"[EMAIL] Sent successfully to {to_email}")
         return True
     except Exception as e:
-        print(f"❌ Failed to send email: {e}")
+        print(f"[EMAIL] FAILED for {to_email}: {e}")
         return False
 
 

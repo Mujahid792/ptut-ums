@@ -60,6 +60,8 @@ def review_complaint(request, pk):
         return redirect("management:assign", pk=pk)
     return render(request, "management_app/review_complaint.html", {"complaint": complaint})
 
+from notifications.services import notify_user
+
 @login_required
 @role_required("AUTHORITY", "ADMIN")
 def assign_technician(request, pk):
@@ -72,32 +74,39 @@ def assign_technician(request, pk):
         tech = get_object_or_404(TechnicianProfile, pk=tech_id)
 
         TechnicianAssignment.objects.update_or_create(
-            complaint=complaint, defaults={"technician": tech, "note": note})
+            complaint=complaint,
+            defaults={"technician": tech, "note": note},
+        )
 
         complaint.status = "ASSIGNED"
         complaint.save()
 
-        ComplaintStatusHistory.objects.create(
-            complaint=complaint, status="ASSIGNED",
-            note=f"Assigned to {tech.user.get_full_name() or tech.user.username}.",
-            changed_by=request.user)
+        # Send email IMMEDIATELY after saving status
+        try:
+            notify_user(
+                user=complaint.student,
+                title="Technician Assigned",
+                message=f"Good news! A technician ({tech.user.get_full_name() or tech.user.username}) has been assigned to your complaint {complaint.complaint_id}.",
+                email=True,
+            )
+        except Exception as e:
+            print(f"Email failed: {e}")
 
-        # ==========================================
-        # EMAIL TRIGGER (Changed from SMS)
-        # ==========================================
-        notify_user(
-            user=complaint.student,
-            title="Technician Assigned",
-            message=f"Good news! A technician ({tech.user.get_full_name() or tech.user.username}) has been assigned to your complaint {complaint.complaint_id}.",
-            email=True # <-- NOW TRIGGERS EMAIL
+        ComplaintStatusHistory.objects.create(
+            complaint=complaint,
+            status="ASSIGNED",
+            note=f"Assigned to {tech.user.get_full_name() or tech.user.username}.",
+            changed_by=request.user,
         )
-        # ==========================================
 
         messages.success(request, "Technician assigned successfully.")
         return redirect("management:dashboard")
 
-    return render(request, "management_app/assign_technician.html",
-                  {"complaint": complaint, "technicians": technicians})
+    return render(
+        request,
+        "management_app/assign_technician.html",
+        {"complaint": complaint, "technicians": technicians},
+    )
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
