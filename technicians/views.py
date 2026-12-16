@@ -5,10 +5,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from complaints.models import Complaint, ComplaintStatusHistory
 from .models import TechnicianAssignment, MaintenanceWorkReport
 from .forms import WorkStatusForm
-from notifications.services import notify_user
+# from notifications.services import notify_user
+
 
 def _get_profile(user):
     return getattr(user, "technician_profile", None)
+
 
 @login_required
 def technician_dashboard(request):
@@ -24,6 +26,7 @@ def technician_dashboard(request):
     }
     return render(request, "technicians/technician_dashboard.html",
                   {"assignments": assignments, "stats": stats})
+
 
 @login_required
 def assigned_complaints(request):
@@ -42,6 +45,7 @@ def assigned_complaints(request):
         "current_filter": status_filter
     }
     return render(request, "technicians/assigned_complaints.html", context)
+
 
 @login_required
 def update_work_status(request, pk):
@@ -71,21 +75,21 @@ def update_work_status(request, pk):
                 )
 
             # ==========================================
-            # EMAIL TRIGGER (Changed from SMS)
+            # IN-APP NOTIFICATION ONLY (NO EMAIL)
             # ==========================================
             if new_status == "RESOLVED":
                 notify_user(
                     user=complaint.student,
                     title="Complaint Resolved",
                     message=f"Your complaint {complaint.complaint_id} has been resolved. Please check the app to leave feedback.",
-                    email=True # <-- NOW TRIGGERS EMAIL
+                    email=False  # <-- email disabled
                 )
             elif new_status == "IN_PROGRESS":
                 notify_user(
                     user=complaint.student,
                     title="Work Started",
                     message=f"A technician has started working on your complaint {complaint.complaint_id}.",
-                    email=False # In-app only
+                    email=False  # <-- email disabled
                 )
             # ==========================================
 

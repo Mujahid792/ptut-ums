@@ -10,7 +10,7 @@ from complaints.models import Complaint, ComplaintStatusHistory, ComplaintCatego
 from complaints.forms import ComplaintCategoryForm
 from technicians.models import TechnicianProfile, TechnicianAssignment
 from .models import ReviewLog
-from notifications.services import notify_user
+# from notifications.services import notify_user
 
 @login_required
 @role_required("AUTHORITY", "ADMIN")
@@ -80,17 +80,6 @@ def assign_technician(request, pk):
 
         complaint.status = "ASSIGNED"
         complaint.save()
-
-        # Send email IMMEDIATELY after saving status
-        try:
-            notify_user(
-                user=complaint.student,
-                title="Technician Assigned",
-                message=f"Good news! A technician ({tech.user.get_full_name() or tech.user.username}) has been assigned to your complaint {complaint.complaint_id}.",
-                email=True,
-            )
-        except Exception as e:
-            print(f"Email failed: {e}")
 
         ComplaintStatusHistory.objects.create(
             complaint=complaint,

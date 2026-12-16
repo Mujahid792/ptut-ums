@@ -148,13 +148,13 @@ STORAGES = {
 # ==========================================
 # EMAIL CONFIGURATION (Gmail SMTP)
 # ==========================================
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
-DEFAULT_FROM_EMAIL = f"PTUT-UMS <{config('EMAIL_HOST_USER', default='noreply@ptut.edu.pk')}>"
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.gmail.com'
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+# EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+# DEFAULT_FROM_EMAIL = f"PTUT-UMS <{config('EMAIL_HOST_USER', default='noreply@ptut.edu.pk')}>"
 
 # ==========================================
 # LOGGING (to see 500 errors in Render logs)
