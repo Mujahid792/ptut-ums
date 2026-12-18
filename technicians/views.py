@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from complaints.models import Complaint, ComplaintStatusHistory
 from .models import TechnicianAssignment, MaintenanceWorkReport
 from .forms import WorkStatusForm
-# from notifications.services import notify_user
+from notifications.services import notify_user
 
 
 def _get_profile(user):
